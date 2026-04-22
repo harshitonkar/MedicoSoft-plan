@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedicoSoft — Complete Build Breakdown</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #05070f;
+  --surface: #080c18;
+  --card: #0c1220;
+  --border: rgba(99,179,255,0.12);
+  --accent: #63b3ff;
+  --accent2: #a78bfa;
+  --accent3: #34d399;
+  --accent4: #fb923c;
+  --accent5: #f472b6;
+  --text: #e2e8f8;
+  --muted: #4a5578;
+  --bright: #ffffff;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Lora', serif;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* STARFIELD */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(99,179,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 30% 70%, rgba(167,139,250,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 60% 15%, rgba(99,179,255,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 80% 50%, rgba(52,211,153,0.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 50% 85%, rgba(99,179,255,0.2) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 30%, rgba(167,139,250,0.25) 0%, transparent 100%),
+    radial-gradient(1px 1px at 20% 90%, rgba(52,211,153,0.2) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 3rem;
+  background: rgba(5,7,15,0.9);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-brand {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.1rem;
+  color: var(--accent);
+  letter-spacing: -0.01em;
+}
+
+.nav-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+  z-index: 300;
+  transition: width 0.1s;
+  width: 0%;
+}
+
+/* SIDEBAR TOC */
+.toc {
+  position: fixed;
+  left: 0; top: 0;
+  width: 240px;
+  height: 100vh;
+  background: rgba(5,7,15,0.95);
+  border-right: 1px solid var(--border);
+  padding: 5rem 0 2rem;
+  overflow-y: auto;
+  z-index: 100;
+  backdrop-filter: blur(20px);
+}
+
+.toc-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 1.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.5rem;
+}
+
+.toc-item {
+  display: block;
+  padding: 0.45rem 1.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+  transition: all 0.2s;
+  border-left: 2px solid transparent;
+  line-height: 1.4;
+}
+
+.toc-item:hover, .toc-item.active {
+  color: var(--accent);
+  border-left-color: var(--accent);
+  background: rgba(99,179,255,0.04);
+}
+
+.toc-phase {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 1rem 1.5rem 0.3rem;
+  opacity: 0.5;
+}
+
+/* MAIN CONTENT */
+main {
+  margin-left: 240px;
+  padding: 6rem 4rem 4rem;
+  max-width: 1100px;
+  position: relative;
+  z-index: 1;
+}
+
+/* HERO */
+.hero {
+  padding: 3rem 0 5rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4rem;
+}
+
+.hero-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent3);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.hero-tag::before {
+  content: '';
+  width: 24px; height: 1px;
+  background: var(--accent3);
+}
+
+.hero-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 1.0;
+  letter-spacing: -0.03em;
+  color: var(--bright);
+  margin-bottom: 1.5rem;
+}
+
+.hero-title span { color: var(--accent); }
+
+.hero-desc {
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 600px;
+  line-height: 1.8;
+  margin-bottom: 2.5rem;
+}
+
+.stat-row {
+  display: flex;
+  gap: 3rem;
+  flex-wrap: wrap;
+}
+
+.stat {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.stat-n {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent);
+  display: block;
+  line-height: 1;
+}
+
+.stat-l {
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* PHASE HEADERS */
+.phase-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 4rem 0 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.phase-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.15;
+  color: var(--bright);
+  min-width: 60px;
+}
+
+.phase-info {}
+
+.phase-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+
+.phase-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--bright);
+  line-height: 1.1;
+}
+
+.phase-dur {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+
+/* STEP CARDS */
+.step-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.step-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 1.8rem 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.2s;
+}
+
+.step-card:hover {
+  border-color: rgba(99,179,255,0.25);
+  transform: translateX(4px);
+}
+
+.step-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--c, var(--accent));
+}
+
+.step-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.step-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--muted);
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.step-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--bright);
+  letter-spacing: -0.01em;
+}
+
+.step-body {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.75;
+  margin-bottom: 1.2rem;
+}
+
+.step-body strong {
+  color: var(--text);
+  font-style: normal;
+}
+
+/* TAGS */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  letter-spacing: 0.03em;
+  background: rgba(99,179,255,0.03);
+}
+
+.tag.learn { border-color: rgba(99,179,255,0.2); color: var(--accent); }
+.tag.build { border-color: rgba(52,211,153,0.2); color: var(--accent3); }
+.tag.tool { border-color: rgba(167,139,250,0.2); color: var(--accent2); }
+.tag.warn { border-color: rgba(251,146,60,0.2); color: var(--accent4); }
+.tag.sensor { border-color: rgba(244,114,182,0.2); color: var(--accent5); }
+
+/* INTEGRATION DIAGRAM */
+.integration-diagram {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 2.5rem;
+  margin: 2rem 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.diagram-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 2rem;
+}
+
+.flow-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.flow-node {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.6rem 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text);
+  letter-spacing: 0.03em;
+  position: relative;
+  text-align: center;
+  min-width: 100px;
+}
+
+.flow-node.highlight {
+  border-color: var(--c, var(--accent));
+  color: var(--c, var(--accent));
+  background: rgba(99,179,255,0.05);
+}
+
+.flow-arrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--muted);
+  padding: 0 0.5rem;
+  flex-shrink: 0;
+}
+
+/* SENSOR TABLE */
+.sensor-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.85rem;
+}
+
+.sensor-table th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: left;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sensor-table td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid rgba(99,179,255,0.04);
+  color: var(--text);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.sensor-table tr:hover td { background: rgba(99,179,255,0.02); }
+
+.sensor-table td:first-child {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--accent5);
+}
+
+.sensor-table td:nth-child(2) {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--accent3);
+}
+
+/* TIMELINE */
+.timeline {
+  position: relative;
+  padding-left: 2rem;
+  margin: 2rem 0;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+
+.tl-item {
+  position: relative;
+  margin-bottom: 1.5rem;
+  padding-left: 1.5rem;
+}
+
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: -2.4rem;
+  top: 0.4rem;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--c, var(--accent));
+  border: 2px solid var(--bg);
+  outline: 1px solid var(--c, var(--accent));
+}
+
+.tl-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  margin-bottom: 0.2rem;
+}
+
+.tl-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--bright);
+  margin-bottom: 0.3rem;
+}
+
+.tl-desc {
+  font-size: 0.83rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* CALLOUT */
+.callout {
+  border-left: 3px solid var(--c, var(--accent));
+  background: rgba(99,179,255,0.04);
+  padding: 1.2rem 1.5rem;
+  margin: 1.5rem 0;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.callout-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c, var(--accent));
+  margin-bottom: 0.5rem;
+}
+
+/* RESOURCE BOX */
+.resource-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.resource-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.2rem 1.3rem;
+}
+
+.resource-type {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--c, var(--accent));
+  margin-bottom: 0.3rem;
+}
+
+.resource-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--bright);
+  margin-bottom: 0.2rem;
+}
+
+.resource-desc {
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* SECTION DIVIDER */
+.sec-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 5rem 0 0;
+}
+
+.sec-divider-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.sec-divider-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* FADE IN */
+.fi { opacity: 0; transform: translateY(16px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.fi.vis { opacity: 1; transform: none; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* MOBILE */
+@media (max-width: 900px) {
+  .toc { display: none; }
+  main { margin-left: 0; padding: 5rem 1.5rem 3rem; }
+  .resource-grid { grid-template-columns: 1fr; }
+  nav { padding: 1rem 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<!-- NAV -->
+<nav>
+  <div>
+    <div class="nav-brand">MedicoSoft</div>
+    <div class="nav-sub">Complete Build Breakdown</div>
+  </div>
+  <div style="font-family:'JetBrains Mono',monospace; font-size:0.62rem; color:var(--muted);">12–15 months · Full Stack · AI/ML</div>
+</nav>
+
+<!-- SIDEBAR TOC -->
+<div class="toc">
+  <div class="toc-title">Contents</div>
+
+  <div class="toc-phase">Overview</div>
+  <a href="#overview" class="toc-item">Architecture Map</a>
+  <a href="#sensors" class="toc-item">Sensors to Use</a>
+
+  <div class="toc-phase">Phase 1</div>
+  <a href="#phase1" class="toc-item">Learn the Stack</a>
+
+  <div class="toc-phase">Phase 2</div>
+  <a href="#phase2" class="toc-item">Start Building</a>
+
+  <div class="toc-phase">Phase 3</div>
+  <a href="#phase3" class="toc-item">Connect Sensor Data</a>
+
+  <div class="toc-phase">Phase 4</div>
+  <a href="#phase4" class="toc-item">AI / Digital Twin</a>
+
+  <div class="toc-phase">Phase 5</div>
+  <a href="#phase5" class="toc-item">Health Records System</a>
+
+  <div class="toc-phase">Phase 6</div>
+  <a href="#phase6" class="toc-item">Cross-Hospital Access</a>
+
+  <div class="toc-phase">Phase 7</div>
+  <a href="#phase7" class="toc-item">Security & Compliance</a>
+
+  <div class="toc-phase">Phase 8</div>
+  <a href="#phase8" class="toc-item">Deploy & Scale</a>
+
+  <div class="toc-phase">Extras</div>
+  <a href="#team" class="toc-item">Team Structure</a>
+  <a href="#mistakes" class="toc-item">Critical Mistakes</a>
+  <a href="#timeline" class="toc-item">Master Timeline</a>
+</div>
+
+<!-- MAIN -->
+<main>
+
+  <!-- HERO -->
+  <div class="hero fi" id="overview">
+    <div class="hero-tag">MedicoSoft — Complete Engineering Blueprint</div>
+    <h1 class="hero-title">Everything you need<br>to build <span>MedicoSoft</span><br>from zero.</h1>
+    <p class="hero-desc">Every step. Every sensor. Every integration. Every decision. This is the complete technical and learning roadmap — from your current skill level to a production-grade Digital Twin Healthcare Platform.</p>
+    <div class="stat-row">
+      <div class="stat"><span class="stat-n">8</span><span class="stat-l">Phases</span></div>
+      <div class="stat"><span class="stat-n">40+</span><span class="stat-l">Steps</span></div>
+      <div class="stat"><span class="stat-n">15</span><span class="stat-l">Technologies</span></div>
+      <div class="stat"><span class="stat-n">12mo</span><span class="stat-l">To MVP</span></div>
+    </div>
+  </div>
+
+  <!-- ARCHITECTURE MAP -->
+  <div class="fi">
+    <div class="integration-diagram">
+      <div class="diagram-title">// Full System Architecture — How Everything Connects</div>
+
+      <div style="margin-bottom:1.5rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.62rem; color:var(--muted); margin-bottom:0.8rem;">LAYER 1 — DATA COLLECTION</div>
+        <div class="flow-row">
+          <div class="flow-node highlight" style="--c:var(--accent5);">ECG Sensor</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node highlight" style="--c:var(--accent5);">SpO₂ Sensor</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node highlight" style="--c:var(--accent5);">PPG / IMU</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node highlight" style="--c:var(--accent5);">BP Monitor</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node highlight" style="--c:var(--accent3);">MQTT Broker</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:1.5rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.62rem; color:var(--muted); margin-bottom:0.8rem;">LAYER 2 — INGESTION & STREAMING</div>
+        <div class="flow-row">
+          <div class="flow-node highlight" style="--c:var(--accent3);">MQTT Broker</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node highlight" style="--c:var(--accent3);">Kafka Stream</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node highlight" style="--c:var(--accent3);">Edge Processor</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node highlight" style="--c:var(--accent);">FastAPI Backend</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:1.5rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.62rem; color:var(--muted); margin-bottom:0.8rem;">LAYER 3 — STORAGE</div>
+        <div class="flow-row">
+          <div class="flow-node highlight" style="--c:var(--accent);">FastAPI Backend</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node highlight" style="--c:var(--accent);">TimescaleDB</div>
+          <div class="flow-arrow">+</div>
+          <div class="flow-node highlight" style="--c:var(--accent);">PostgreSQL EHR</div>
+          <div class="flow-arrow">+</div>
+          <div class="flow-node highlight" style="--c:var(--accent);">FHIR R4 Server</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:1.5rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.62rem; color:var(--muted); margin-bottom:0.8rem;">LAYER 4 — AI ENGINE</div>
+        <div class="flow-row">
+          <div class="flow-node highlight" style="--c:var(--accent2);">TimescaleDB</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node highlight" style="--c:var(--accent2);">LSTM Model</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node highlight" style="--c:var(--accent2);">Anomaly Detect</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node highlight" style="--c:var(--accent2);">Digital Twin</div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.62rem; color:var(--muted); margin-bottom:0.8rem;">LAYER 5 — PRESENTATION</div>
+        <div class="flow-row">
+          <div class="flow-node highlight" style="--c:var(--accent4);">Digital Twin</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node highlight" style="--c:var(--accent4);">REST API</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node highlight" style="--c:var(--accent4);">React Dashboard</div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-node highlight" style="--c:var(--accent4);">Doctor / Patient</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SENSORS SECTION -->
+  <div class="sec-divider fi"><div class="sec-divider-line"></div><div class="sec-divider-text">Sensors</div><div class="sec-divider-line"></div></div>
+
+  <div id="sensors" class="fi" style="margin-top:2rem;">
+    <div class="phase-header">
+      <div class="phase-num">S</div>
+      <div class="phase-info">
+        <div class="phase-tag" style="color:var(--accent5);">Hardware Layer</div>
+        <div class="phase-title">What Sensors to Use & Why</div>
+        <div class="phase-dur">Choose based on your prototype budget — start with AD8232 + MAX30102</div>
+      </div>
+    </div>
+
+    <table class="sensor-table">
+      <thead>
+        <tr>
+          <th>Sensor</th>
+          <th>Chip / Module</th>
+          <th>What It Measures</th>
+          <th>Why It Matters for MedicoSoft</th>
+          <th>Cost</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ECG</td>
+          <td>AD8232</td>
+          <td>Heart electrical activity, heart rate, arrhythmia detection</td>
+          <td>Core vital — detects AFib, tachycardia, bradycardia. Single-lead ECG for wearables.</td>
+          <td>~$8</td>
+        </tr>
+        <tr>
+          <td>SpO₂ + PPG</td>
+          <td>MAX30102</td>
+          <td>Blood oxygen saturation + pulse rate via light absorption</td>
+          <td>Critical for respiratory monitoring, COVID monitoring, chronic disease tracking</td>
+          <td>~$5</td>
+        </tr>
+        <tr>
+          <td>IMU / Motion</td>
+          <td>MPU-6050</td>
+          <td>Accelerometer + Gyroscope — movement, falls, activity level</td>
+          <td>Detects falls (elderly care), activity classification, sleep quality estimation</td>
+          <td>~$3</td>
+        </tr>
+        <tr>
+          <td>Temperature</td>
+          <td>MLX90614 / DS18B20</td>
+          <td>Body/skin temperature</td>
+          <td>Fever detection, infection early warning, thyroid monitoring</td>
+          <td>~$6</td>
+        </tr>
+        <tr>
+          <td>Blood Pressure</td>
+          <td>BMP280 + cuff module</td>
+          <td>Systolic / diastolic pressure</td>
+          <td>Hypertension monitoring, stroke risk, medication effectiveness</td>
+          <td>~$20</td>
+        </tr>
+        <tr>
+          <td>Glucose (CGM)</td>
+          <td>Dexcom G6 API / NFC</td>
+          <td>Continuous blood glucose levels</td>
+          <td>Diabetes management, insulin response tracking — integrate via API not DIY</td>
+          <td>Clinical</td>
+        </tr>
+        <tr>
+          <td>Microcontroller</td>
+          <td>ESP32</td>
+          <td>Runs sensor firmware, WiFi/Bluetooth data transmission</td>
+          <td>The brain connecting all sensors to the internet. Use MQTT over WiFi to backend.</td>
+          <td>~$8</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout" style="--c:var(--accent5);">
+      <div class="callout-title">⚡ Prototype Order</div>
+      Start with just <strong>ESP32 + AD8232 + MAX30102</strong>. That gives you ECG + SpO₂ + Heart Rate for under $25. This is enough to build your entire data pipeline and AI models. Add more sensors once the pipeline works.
+    </div>
+
+    <div class="step-card fi" style="--c:var(--accent5);">
+      <div class="step-header">
+        <div class="step-num">HOW</div>
+        <div class="step-title">How Sensor Data Flows Into MedicoSoft</div>
+      </div>
+      <div class="step-body">
+        <strong>Step 1 — Firmware (C/MicroPython on ESP32):</strong> Write code that reads sensor values every 10ms (ECG needs high frequency). Libraries: Arduino IDE for ESP32, or MicroPython.<br><br>
+        <strong>Step 2 — MQTT Publish:</strong> ESP32 connects to WiFi and publishes JSON packets to an MQTT broker topic like <code style="font-family:'JetBrains Mono',monospace; font-size:0.82rem; color:var(--accent3);">patient/P001/ecg</code>. Broker: use <strong>HiveMQ Cloud</strong> (free tier) or self-host <strong>Mosquitto</strong>.<br><br>
+        <strong>Step 3 — Backend Subscribe:</strong> Your FastAPI Python server subscribes to MQTT topics using <code style="font-family:'JetBrains Mono',monospace; font-size:0.82rem; color:var(--accent3);">paho-mqtt</code> library. On message received, it processes and stores data.<br><br>
+        <strong>Step 4 — TimescaleDB Insert:</strong> Each sensor reading goes into a time-series table: <code style="font-family:'JetBrains Mono',monospace; font-size:0.82rem; color:var(--accent3);">(patient_id, timestamp, sensor_type, value)</code><br><br>
+        <strong>Step 5 — WebSocket to Frontend:</strong> FastAPI sends real-time updates to the React dashboard via WebSocket so vitals update live without page refresh.
+      </div>
+      <div class="tags">
+        <span class="tag sensor">ESP32</span>
+        <span class="tag sensor">MQTT</span>
+        <span class="tag tool">paho-mqtt</span>
+        <span class="tag build">TimescaleDB</span>
+        <span class="tag build">WebSocket</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="sec-divider fi"><div class="sec-divider-line"></div><div class="sec-divider-text">Phase 1</div><div class="sec-divider-line"></div></div>
+
+  <div id="phase1" class="fi" style="margin-top:2rem;">
+    <div class="phase-header">
+      <div class="phase-num">01</div>
+      <div class="phase-info">
+        <div class="phase-tag" style="color:var(--accent);">Months 1–3</div>
+        <div class="phase-title">Learn the Core Stack</div>
+        <div class="phase-dur">Build the mental foundation before writing a single line of MedicoSoft code</div>
+      </div>
+    </div>
+
+    <div class="step-grid">
+      <div class="step-card fi" style="--c:var(--accent);">
+        <div class="step-header">
+          <div class="step-num">1.1</div>
+          <div class="step-title">Complete Python — Go Deep, Not Wide</div>
+        </div>
+        <div class="step-body">
+          You're already learning Python — that's your biggest asset. But go beyond basics. You need <strong>OOP (classes, inheritance)</strong> because FastAPI and ML libraries are entirely class-based. Learn <strong>async/await</strong> — FastAPI is asynchronous and you need this to handle thousands of sensor requests simultaneously. Study <strong>decorators</strong> — they're everywhere in FastAPI. Practice <strong>exception handling</strong> — medical systems cannot crash silently.<br><br>
+          <strong>Project to build now:</strong> A command-line patient record system. User can add patients, add readings, search by ID, save to JSON file. Sounds boring but teaches you 80% of what you need.
+        </div>
+        <div class="resource-grid">
+          <div class="resource-card" style="--c:var(--accent);">
+            <div class="resource-type">Free Course</div>
+            <div class="resource-name">CS50P — Harvard</div>
+            <div class="resource-desc">Best Python course ever made. Do every problem set. Free on edX.</div>
+          </div>
+          <div class="resource-card" style="--c:var(--accent);">
+            <div class="resource-type">Practice</div>
+            <div class="resource-name">LeetCode Easy + Medium</div>
+            <div class="resource-desc">10 problems/week. Builds algorithmic thinking you'll need for ML.</div>
+          </div>
+        </div>
+        <div class="tags">
+          <span class="tag learn">Python OOP</span>
+          <span class="tag learn">async/await</span>
+          <span class="tag learn">JSON handling</span>
+          <span class="tag learn">Exception handling</span>
+          <span class="tag learn">Decorators</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent);">
+        <div class="step-header">
+          <div class="step-num">1.2</div>
+          <div class="step-title">JavaScript — The Language of Your Dashboard</div>
+        </div>
+        <div class="step-body">
+          You know HTML/CSS so JS will feel like adding a brain to what you can already style. Focus on: <strong>DOM manipulation</strong> (how JS controls HTML), <strong>fetch API</strong> (how your frontend calls your Python backend), <strong>Promises and async/await</strong> in JS (same concept as Python but different syntax), <strong>ES6+ syntax</strong> (arrow functions, destructuring, spread operator — React uses these constantly).<br><br>
+          <strong>Project:</strong> Make your existing MedicoSoft HTML page interactive. Add a fake "patient search" input that filters a hardcoded list of patients. No backend yet — just pure JS DOM manipulation.
+        </div>
+        <div class="resource-grid">
+          <div class="resource-card" style="--c:var(--accent);">
+            <div class="resource-type">Free Reference</div>
+            <div class="resource-name">javascript.info</div>
+            <div class="resource-desc">The single best JS learning resource. Read chapters 1–9 thoroughly.</div>
+          </div>
+          <div class="resource-card" style="--c:var(--accent);">
+            <div class="resource-type">Practice</div>
+            <div class="resource-name">30 Days of JS (GitHub)</div>
+            <div class="resource-desc">Free daily challenges. Gets progressively harder. Perfect pacing.</div>
+          </div>
+        </div>
+        <div class="tags">
+          <span class="tag learn">DOM API</span>
+          <span class="tag learn">fetch()</span>
+          <span class="tag learn">ES6+ syntax</span>
+          <span class="tag learn">Promises</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent);">
+        <div class="step-header">
+          <div class="step-num">1.3</div>
+          <div class="step-title">React — Build the Dashboards</div>
+        </div>
+        <div class="step-body">
+          React is how you'll build both the Patient Dashboard and the Doctor Portal. Key concepts in this exact order: <strong>Components</strong> (everything is a reusable piece), <strong>Props</strong> (passing data between components), <strong>State with useState</strong> (making UIs reactive), <strong>useEffect</strong> (running code when data changes — critical for live vitals), <strong>React Router</strong> (multiple pages), <strong>Axios or fetch</strong> (calling your backend API).<br><br>
+          <strong>Project:</strong> Build a static version of the MedicoSoft patient dashboard in React. Use hardcoded data — no backend yet. Practice displaying ECG numbers, vital signs, and a patient list.
+        </div>
+        <div class="resource-grid">
+          <div class="resource-card" style="--c:var(--accent);">
+            <div class="resource-type">Interactive Course</div>
+            <div class="resource-name">Scrimba — React Course</div>
+            <div class="resource-desc">Free, interactive, browser-based coding. Best React intro available.</div>
+          </div>
+          <div class="resource-card" style="--c:var(--accent);">
+            <div class="resource-type">Charting Library</div>
+            <div class="resource-name">Recharts</div>
+            <div class="resource-desc">React charting library for vitals graphs. Simple, well-documented.</div>
+          </div>
+        </div>
+        <div class="tags">
+          <span class="tag learn">React</span>
+          <span class="tag learn">useState / useEffect</span>
+          <span class="tag learn">React Router</span>
+          <span class="tag build">Recharts</span>
+          <span class="tag build">Tailwind CSS</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent);">
+        <div class="step-header">
+          <div class="step-num">1.4</div>
+          <div class="step-title">SQL & PostgreSQL — Store Everything</div>
+        </div>
+        <div class="step-body">
+          Databases are non-negotiable. Your C background helps — think of a database table as a structured array that lives on disk. Learn: <strong>CREATE TABLE, INSERT, SELECT, WHERE, JOIN</strong> — the daily bread. <strong>Indexes</strong> for query speed on patient lookups. <strong>Foreign keys</strong> for linking patients to their records. <strong>Transactions</strong> — critical for medical data integrity (either all records save or none do).<br><br>
+          Then install <strong>TimescaleDB</strong> (just a PostgreSQL extension) and learn its <strong>hypertables</strong> — these are optimized tables for time-series data like sensor readings. One command turns a regular table into a hypertable.
+        </div>
+        <div class="resource-grid">
+          <div class="resource-card" style="--c:var(--accent);">
+            <div class="resource-type">Free Tutorial</div>
+            <div class="resource-name">postgresqltutorial.com</div>
+            <div class="resource-desc">Complete structured learning path. Do chapters 1–10.</div>
+          </div>
+          <div class="resource-card" style="--c:var(--accent);">
+            <div class="resource-type">Time-Series</div>
+            <div class="resource-name">TimescaleDB Docs</div>
+            <div class="resource-desc">Official docs are excellent. Read "Getting Started" + "Hypertables".</div>
+          </div>
+        </div>
+        <div class="tags">
+          <span class="tag learn">SQL</span>
+          <span class="tag learn">PostgreSQL</span>
+          <span class="tag tool">TimescaleDB</span>
+          <span class="tag learn">Transactions</span>
+          <span class="tag learn">Indexes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 2 -->
+  <div class="sec-divider fi"><div class="sec-divider-line"></div><div class="sec-divider-text">Phase 2</div><div class="sec-divider-line"></div></div>
+
+  <div id="phase2" class="fi" style="margin-top:2rem;">
+    <div class="phase-header">
+      <div class="phase-num">02</div>
+      <div class="phase-info">
+        <div class="phase-tag" style="color:var(--accent3);">Months 3–5</div>
+        <div class="phase-title">Start Actually Building</div>
+        <div class="phase-dur">Build the skeleton — frontend talking to backend talking to database</div>
+      </div>
+    </div>
+
+    <div class="step-grid">
+      <div class="step-card fi" style="--c:var(--accent3);">
+        <div class="step-header">
+          <div class="step-num">2.1</div>
+          <div class="step-title">Set Up Your Development Environment</div>
+        </div>
+        <div class="step-body">
+          Before any code: set up your workspace properly. Install <strong>VSCode</strong> (best editor for this stack). Install <strong>Python 3.11+</strong>, <strong>Node.js 20+</strong>, <strong>Docker Desktop</strong>, <strong>Git</strong>. Create a GitHub repo called <code style="font-family:'JetBrains Mono',monospace; font-size:0.82rem; color:var(--accent3);">medicosoft</code> immediately — commit every single day even if it's one line. Use a <strong>virtual environment</strong> for Python (<code style="font-family:'JetBrains Mono',monospace; font-size:0.82rem; color:var(--accent3);">python -m venv venv</code>). Structure your project folders cleanly from day one:
+          <br><br>
+          <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent3); display:block; line-height:2;">
+          medicosoft/<br>
+          ├── backend/ &nbsp;&nbsp;&nbsp;← FastAPI Python<br>
+          ├── frontend/ &nbsp;&nbsp;← React app<br>
+          ├── ml/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← AI models<br>
+          ├── firmware/ &nbsp;&nbsp;← ESP32 sensor code<br>
+          ├── database/ &nbsp;&nbsp;← SQL schemas<br>
+          └── docker/ &nbsp;&nbsp;&nbsp;&nbsp;← Docker configs
+          </code>
+        </div>
+        <div class="tags">
+          <span class="tag tool">VSCode</span>
+          <span class="tag tool">Git / GitHub</span>
+          <span class="tag tool">Docker Desktop</span>
+          <span class="tag build">Python venv</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent3);">
+        <div class="step-header">
+          <div class="step-num">2.2</div>
+          <div class="step-title">Build the FastAPI Backend — Your Core Engine</div>
+        </div>
+        <div class="step-body">
+          FastAPI is Python — you already know the language. Start with these 5 endpoints and build outward:<br><br>
+          <strong>POST /patients/register</strong> — Create a new patient, generate unique Health ID<br>
+          <strong>GET /patients/{health_id}</strong> — Retrieve full patient profile<br>
+          <strong>POST /patients/{health_id}/vitals</strong> — Add a vitals reading<br>
+          <strong>GET /patients/{health_id}/vitals</strong> — Get historical vitals<br>
+          <strong>POST /auth/login</strong> — Doctor authentication<br><br>
+          Install: <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent3);">pip install fastapi uvicorn sqlalchemy psycopg2-binary pydantic</code><br><br>
+          Use <strong>Pydantic models</strong> for data validation — this is critical for medical data. Every incoming request must be validated before hitting the database.
+        </div>
+        <div class="resource-grid">
+          <div class="resource-card" style="--c:var(--accent3);">
+            <div class="resource-type">Framework</div>
+            <div class="resource-name">FastAPI Official Docs</div>
+            <div class="resource-desc">Best framework docs in existence. Follow the "Tutorial" section step by step.</div>
+          </div>
+          <div class="resource-card" style="--c:var(--accent3);">
+            <div class="resource-type">ORM</div>
+            <div class="resource-name">SQLAlchemy</div>
+            <div class="resource-desc">Python ORM for database operations. No raw SQL needed for basic ops.</div>
+          </div>
+        </div>
+        <div class="tags">
+          <span class="tag build">FastAPI</span>
+          <span class="tag build">SQLAlchemy</span>
+          <span class="tag learn">Pydantic</span>
+          <span class="tag tool">Uvicorn</span>
+          <span class="tag build">REST API</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent3);">
+        <div class="step-header">
+          <div class="step-num">2.3</div>
+          <div class="step-title">Connect React Frontend to FastAPI Backend</div>
+        </div>
+        <div class="step-body">
+          This is the first moment everything feels real. Your React dashboard will call your Python backend. Use <strong>Axios</strong> in React to make HTTP requests. Enable <strong>CORS in FastAPI</strong> so your frontend on port 3000 can talk to backend on port 8000.<br><br>
+          Build this flow first: Doctor types a Patient Health ID → React sends GET request to FastAPI → FastAPI queries PostgreSQL → Returns patient data → React displays it on the dashboard.<br><br>
+          Add <strong>React Query</strong> (TanStack Query) for data fetching — it handles caching, loading states, and refetching automatically. This is what separates amateur React from production React.<br><br>
+          <strong>Test everything with Postman first</strong> — test each API endpoint manually before connecting the frontend.
+        </div>
+        <div class="tags">
+          <span class="tag build">Axios</span>
+          <span class="tag build">CORS config</span>
+          <span class="tag tool">React Query</span>
+          <span class="tag tool">Postman</span>
+          <span class="tag build">State Management</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent3);">
+        <div class="step-header">
+          <div class="step-num">2.4</div>
+          <div class="step-title">Authentication & Patient Health ID System</div>
+        </div>
+        <div class="step-body">
+          Every patient needs a <strong>unique Health ID</strong>. Generate it as a UUID4 + readable prefix: <code style="font-family:'JetBrains Mono',monospace; font-size:0.82rem; color:var(--accent3);">MS-2024-A7F3K2</code>. Store it in PostgreSQL with a unique constraint — no duplicates ever.<br><br>
+          For doctor authentication use <strong>JWT tokens</strong> (JSON Web Tokens). When a doctor logs in, backend returns a JWT. Every subsequent request includes this token in the header. FastAPI verifies it before allowing access.<br><br>
+          Libraries: <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent3);">pip install python-jose passlib bcrypt</code><br><br>
+          <strong>Role system from day one:</strong> Store each user's role (patient, doctor, admin, specialist) in the database. Create a FastAPI <strong>dependency</strong> that checks role before every sensitive endpoint. This prevents a patient from accidentally accessing another patient's data.
+        </div>
+        <div class="tags">
+          <span class="tag build">JWT Auth</span>
+          <span class="tag build">UUID Health ID</span>
+          <span class="tag learn">RBAC</span>
+          <span class="tag tool">bcrypt</span>
+          <span class="tag build">Role middleware</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 -->
+  <div class="sec-divider fi"><div class="sec-divider-line"></div><div class="sec-divider-text">Phase 3</div><div class="sec-divider-line"></div></div>
+
+  <div id="phase3" class="fi" style="margin-top:2rem;">
+    <div class="phase-header">
+      <div class="phase-num">03</div>
+      <div class="phase-info">
+        <div class="phase-tag" style="color:var(--accent5);">Months 5–7</div>
+        <div class="phase-title">Connect Real Sensor Data</div>
+        <div class="phase-dur">Get actual hardware talking to your backend — the most satisfying phase</div>
+      </div>
+    </div>
+
+    <div class="step-grid">
+      <div class="step-card fi" style="--c:var(--accent5);">
+        <div class="step-header">
+          <div class="step-num">3.1</div>
+          <div class="step-title">Write ESP32 Firmware (Your C Skills Shine Here)</div>
+        </div>
+        <div class="step-body">
+          Your C programming background makes this dramatically easier than for most developers. ESP32 firmware is essentially C/C++ (Arduino framework). You'll write code that:<br><br>
+          1. <strong>Initializes sensors</strong> via I2C/SPI protocol (AD8232 uses SPI, MAX30102 uses I2C)<br>
+          2. <strong>Reads sensor values</strong> in a loop at defined intervals (ECG at 250Hz, SpO₂ at 25Hz)<br>
+          3. <strong>Packages data as JSON</strong>: <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent5);">{"pid":"P001","ts":1700000000,"ecg":0.87,"spo2":98.1}</code><br>
+          4. <strong>Connects to WiFi</strong> and publishes to MQTT broker every 40ms<br><br>
+          Use <strong>Arduino IDE</strong> with ESP32 board support installed. Libraries needed: <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent5);">PubSubClient</code> (MQTT), <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent5);">MAX30105</code>, <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent5);">Wire</code> (I2C), <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent5);">ArduinoJson</code>.
+        </div>
+        <div class="tags">
+          <span class="tag sensor">ESP32 / Arduino</span>
+          <span class="tag sensor">I2C / SPI</span>
+          <span class="tag sensor">PubSubClient</span>
+          <span class="tag sensor">ArduinoJson</span>
+          <span class="tag learn">Firmware Dev</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent5);">
+        <div class="step-header">
+          <div class="step-num">3.2</div>
+          <div class="step-title">Set Up MQTT Broker & Subscribe in Python</div>
+        </div>
+        <div class="step-body">
+          The MQTT broker is the message post office between your hardware and backend. <strong>Start with HiveMQ Cloud</strong> (free tier, no setup needed) for development. For production you'll self-host <strong>Mosquitto</strong> on your server.<br><br>
+          In your FastAPI backend, run a <strong>background MQTT subscriber</strong> using <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent5);">paho-mqtt</code>. It subscribes to <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent5);">patient/+/vitals</code> (the + is a wildcard for any patient ID). When a message arrives, it parses the JSON, validates it with Pydantic, and inserts it into TimescaleDB.<br><br>
+          Topic structure to use:<br>
+          <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent5); line-height:2;">
+          patient/{health_id}/ecg<br>
+          patient/{health_id}/spo2<br>
+          patient/{health_id}/vitals<br>
+          patient/{health_id}/alerts
+          </code>
+        </div>
+        <div class="tags">
+          <span class="tag tool">HiveMQ Cloud</span>
+          <span class="tag tool">Mosquitto</span>
+          <span class="tag build">paho-mqtt</span>
+          <span class="tag build">MQTT Topics</span>
+          <span class="tag build">Background tasks</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent5);">
+        <div class="step-header">
+          <div class="step-num">3.3</div>
+          <div class="step-title">Store in TimescaleDB + Stream to Frontend</div>
+        </div>
+        <div class="step-body">
+          Every sensor reading goes into TimescaleDB as a hypertable row. TimescaleDB automatically partitions data by time — so querying "last 24 hours of ECG for patient P001" is lightning fast even with millions of rows.<br><br>
+          Table schema:<br>
+          <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent5); display:block; line-height:2;">
+          CREATE TABLE vitals (<br>
+          &nbsp;&nbsp;time &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TIMESTAMPTZ NOT NULL,<br>
+          &nbsp;&nbsp;patient_id TEXT NOT NULL,<br>
+          &nbsp;&nbsp;sensor &nbsp;&nbsp;&nbsp;&nbsp;TEXT,<br>
+          &nbsp;&nbsp;value &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;DOUBLE PRECISION<br>
+          );<br>
+          SELECT create_hypertable('vitals', 'time');
+          </code>
+          <br>
+          Add a <strong>FastAPI WebSocket endpoint</strong> that pushes new readings to the React dashboard in real-time. The doctor sees ECG updating live without refreshing.
+        </div>
+        <div class="tags">
+          <span class="tag build">TimescaleDB</span>
+          <span class="tag build">Hypertables</span>
+          <span class="tag build">WebSocket</span>
+          <span class="tag build">Real-time streaming</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="sec-divider fi"><div class="sec-divider-line"></div><div class="sec-divider-text">Phase 4</div><div class="sec-divider-line"></div></div>
+
+  <div id="phase4" class="fi" style="margin-top:2rem;">
+    <div class="phase-header">
+      <div class="phase-num">04</div>
+      <div class="phase-info">
+        <div class="phase-tag" style="color:var(--accent2);">Months 7–10</div>
+        <div class="phase-title">AI Engine & Digital Twin</div>
+        <div class="phase-dur">The brain of MedicoSoft — predictions, anomalies, and the living patient model</div>
+      </div>
+    </div>
+
+    <div class="step-grid">
+      <div class="step-card fi" style="--c:var(--accent2);">
+        <div class="step-header">
+          <div class="step-num">4.1</div>
+          <div class="step-title">Learn ML Foundations First — Don't Skip This</div>
+        </div>
+        <div class="step-body">
+          People who skip theory get stuck when their models produce wrong predictions and they have no idea why. Spend 4 weeks on: <strong>Supervised vs unsupervised learning</strong>, <strong>loss functions</strong>, <strong>gradient descent</strong>, <strong>overfitting/underfitting</strong>, <strong>train/validation/test splits</strong>.<br><br>
+          Then learn the core Python data stack: <strong>NumPy</strong> (numerical operations on arrays — think C arrays but supercharged), <strong>Pandas</strong> (data manipulation — loading CSVs, cleaning data), <strong>Matplotlib</strong> (visualize your sensor data before modeling it).<br><br>
+          <strong>Project:</strong> Download a public ECG dataset (PhysioNet has free ones). Load it with Pandas. Plot it with Matplotlib. Compute basic statistics — mean heart rate, standard deviation. This one project will teach you 60% of what you need.
+        </div>
+        <div class="resource-grid">
+          <div class="resource-card" style="--c:var(--accent2);">
+            <div class="resource-type">Course</div>
+            <div class="resource-name">Andrew Ng — ML Specialization</div>
+            <div class="resource-desc">Audit free on Coursera. The definitive ML foundations course. Do it fully.</div>
+          </div>
+          <div class="resource-card" style="--c:var(--accent2);">
+            <div class="resource-type">Dataset</div>
+            <div class="resource-name">PhysioNet — Free ECG Data</div>
+            <div class="resource-desc">Real clinical ECG datasets for free. Use for training before you have real patients.</div>
+          </div>
+        </div>
+        <div class="tags">
+          <span class="tag learn">NumPy</span>
+          <span class="tag learn">Pandas</span>
+          <span class="tag learn">Matplotlib</span>
+          <span class="tag learn">Scikit-learn</span>
+          <span class="tag learn">ML Theory</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent2);">
+        <div class="step-header">
+          <div class="step-num">4.2</div>
+          <div class="step-title">Build the Anomaly Detection Model</div>
+        </div>
+        <div class="step-body">
+          Your first real ML model for MedicoSoft — an anomaly detector that flags abnormal ECG patterns or dangerous SpO₂ drops. Start simple: <strong>Isolation Forest</strong> or <strong>One-Class SVM</strong> from Scikit-learn. These are unsupervised — you train on normal data and they flag anything unusual.<br><br>
+          Steps:<br>
+          1. Collect 30 minutes of normal ECG from your ESP32<br>
+          2. Clean with Pandas — remove noise spikes<br>
+          3. Extract features: mean, std, RR intervals, HRV<br>
+          4. Train Isolation Forest on these features<br>
+          5. Deploy model in FastAPI: every new reading gets scored<br>
+          6. Score above threshold → publish alert to <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent2);">patient/{id}/alerts</code> MQTT topic → push notification to doctor dashboard
+        </div>
+        <div class="tags">
+          <span class="tag build">Isolation Forest</span>
+          <span class="tag build">Feature extraction</span>
+          <span class="tag build">Alert system</span>
+          <span class="tag tool">Scikit-learn</span>
+          <span class="tag build">Model serving</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent2);">
+        <div class="step-header">
+          <div class="step-num">4.3</div>
+          <div class="step-title">Build the LSTM Prediction Model</div>
+        </div>
+        <div class="step-body">
+          LSTM (Long Short-Term Memory) is a type of neural network designed for sequences — perfect for predicting future vital signs based on historical patterns. It's what enables MedicoSoft to say "this patient's SpO₂ is trending down — likely to hit dangerous levels in 2 hours."<br><br>
+          Using TensorFlow/Keras:<br>
+          <code style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--accent2); display:block; line-height:1.8; margin: 0.8rem 0;">
+          model = Sequential([<br>
+          &nbsp;&nbsp;LSTM(64, return_sequences=True, input_shape=(window, features)),<br>
+          &nbsp;&nbsp;LSTM(32),<br>
+          &nbsp;&nbsp;Dense(16, activation='relu'),<br>
+          &nbsp;&nbsp;Dense(1)  # predicts next value<br>
+          ])
+          </code>
+          Train on 24-hour windows of sensor data. Predict the next 1–6 hours. Retrain weekly as more patient data accumulates — models improve over time.
+        </div>
+        <div class="resource-grid">
+          <div class="resource-card" style="--c:var(--accent2);">
+            <div class="resource-type">Framework</div>
+            <div class="resource-name">TensorFlow / Keras</div>
+            <div class="resource-desc">Google's ML framework. Keras wrapper makes LSTMs straightforward.</div>
+          </div>
+          <div class="resource-card" style="--c:var(--accent2);">
+            <div class="resource-type">Course</div>
+            <div class="resource-name">fast.ai — Practical DL</div>
+            <div class="resource-desc">Free. Most practical deep learning course. Top-down approach, builds fast.</div>
+          </div>
+        </div>
+        <div class="tags">
+          <span class="tag build">LSTM</span>
+          <span class="tag tool">TensorFlow / Keras</span>
+          <span class="tag build">Time-series prediction</span>
+          <span class="tag build">Model retraining</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent2);">
+        <div class="step-header">
+          <div class="step-num">4.4</div>
+          <div class="step-title">Assemble the Digital Twin</div>
+        </div>
+        <div class="step-body">
+          The Digital Twin is not a single model — it's a <strong>composite patient state object</strong> that continuously updates. Think of it as a Python class:<br><br>
+          <code style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--accent2); display:block; line-height:1.8; margin:0.8rem 0;">
+          class PatientTwin:<br>
+          &nbsp;&nbsp;current_vitals: dict &nbsp;&nbsp;# latest sensor readings<br>
+          &nbsp;&nbsp;predicted_24h: dict &nbsp;&nbsp;# LSTM forecast<br>
+          &nbsp;&nbsp;risk_scores: dict &nbsp;&nbsp;&nbsp;&nbsp;# anomaly scores per vital<br>
+          &nbsp;&nbsp;health_trajectory: list # trend over last 7 days<br>
+          &nbsp;&nbsp;alerts: list &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# active warnings<br>
+          &nbsp;&nbsp;last_updated: datetime
+          </code>
+          This object is stored in <strong>Redis</strong> (in-memory cache) for instant access. Every time a new sensor reading arrives, the twin updates within milliseconds. The React dashboard subscribes to twin updates via WebSocket.
+        </div>
+        <div class="tags">
+          <span class="tag build">Digital Twin class</span>
+          <span class="tag tool">Redis cache</span>
+          <span class="tag build">State composition</span>
+          <span class="tag build">Real-time updates</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 5 -->
+  <div class="sec-divider fi"><div class="sec-divider-line"></div><div class="sec-divider-text">Phase 5</div><div class="sec-divider-line"></div></div>
+
+  <div id="phase5" class="fi" style="margin-top:2rem;">
+    <div class="phase-header">
+      <div class="phase-num">05</div>
+      <div class="phase-info">
+        <div class="phase-tag" style="color:var(--accent4);">Months 8–10</div>
+        <div class="phase-title">Health Records System</div>
+        <div class="phase-dur">The longitudinal patient record — prescriptions, labs, imaging, history</div>
+      </div>
+    </div>
+
+    <div class="step-grid">
+      <div class="step-card fi" style="--c:var(--accent4);">
+        <div class="step-header">
+          <div class="step-num">5.1</div>
+          <div class="step-title">Design the EHR Database Schema</div>
+        </div>
+        <div class="step-body">
+          Your Electronic Health Record needs these core PostgreSQL tables — designed carefully because medical data structures are hard to change later:<br><br>
+          <strong>patients</strong> — health_id (PK), name, DOB, blood_type, allergies, emergency_contact<br>
+          <strong>encounters</strong> — visit records, which hospital, which doctor, date, diagnosis codes (ICD-10)<br>
+          <strong>prescriptions</strong> — drug name, dosage, frequency, prescribing doctor, start/end dates<br>
+          <strong>lab_results</strong> — test name, value, unit, reference range, lab name, date<br>
+          <strong>imaging</strong> — type (X-ray/MRI/CT), DICOM file reference, radiologist notes, date<br>
+          <strong>diagnoses</strong> — ICD-10 codes, description, chronic flag, onset date<br>
+          <strong>consent_log</strong> — who was granted access, by whom, when, for what duration<br><br>
+          Use <strong>soft deletes</strong> — never hard-delete medical records. Add a <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent4);">deleted_at</code> column. Medical records are legally required to be retained.
+        </div>
+        <div class="tags">
+          <span class="tag build">PostgreSQL schema</span>
+          <span class="tag learn">ICD-10 codes</span>
+          <span class="tag build">Soft deletes</span>
+          <span class="tag build">Data modeling</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent4);">
+        <div class="step-header">
+          <div class="step-num">5.2</div>
+          <div class="step-title">Implement FHIR R4 — The Healthcare Standard</div>
+        </div>
+        <div class="step-body">
+          FHIR (Fast Healthcare Interoperability Resources) is the international standard for healthcare data exchange. It's what makes MedicoSoft compatible with hospitals, insurance systems, and government health networks.<br><br>
+          Every FHIR resource maps to your database tables:<br>
+          <strong>Patient</strong> resource → your patients table<br>
+          <strong>Observation</strong> resource → vitals + lab results<br>
+          <strong>MedicationRequest</strong> → prescriptions<br>
+          <strong>DiagnosticReport</strong> → imaging + lab reports<br>
+          <strong>Encounter</strong> → hospital visits<br><br>
+          Use <strong>HAPI FHIR server</strong> (Java, but runs as Docker container — you don't write Java). Your Python backend talks to it via REST. Alternatively use <strong>Google Cloud Healthcare API</strong> which is a managed FHIR server — easier to start with.<br><br>
+          Learn FHIR at: <strong>hl7.org/fhir</strong> — read the Patient and Observation resources first.
+        </div>
+        <div class="resource-grid">
+          <div class="resource-card" style="--c:var(--accent4);">
+            <div class="resource-type">Standard</div>
+            <div class="resource-name">FHIR R4 — hl7.org</div>
+            <div class="resource-desc">Official spec. Read Patient, Observation, MedicationRequest resources first.</div>
+          </div>
+          <div class="resource-card" style="--c:var(--accent4);">
+            <div class="resource-type">Server</div>
+            <div class="resource-name">HAPI FHIR (Docker)</div>
+            <div class="resource-desc">Open-source FHIR server. Run locally via Docker in one command.</div>
+          </div>
+        </div>
+        <div class="tags">
+          <span class="tag build">FHIR R4</span>
+          <span class="tag build">HAPI FHIR</span>
+          <span class="tag learn">HL7</span>
+          <span class="tag tool">DICOM (imaging)</span>
+          <span class="tag build">ICD-10 / SNOMED</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent4);">
+        <div class="step-header">
+          <div class="step-num">5.3</div>
+          <div class="step-title">File Storage — Imaging & Documents</div>
+        </div>
+        <div class="step-body">
+          X-rays, MRI scans, and PDFs of lab reports cannot go in PostgreSQL — they need object storage. Use <strong>AWS S3</strong> or <strong>MinIO</strong> (self-hosted S3-compatible, free). Store only the file reference URL in your database. On upload: encrypt the file, upload to S3, save the URL + metadata to PostgreSQL.<br><br>
+          For medical imaging specifically, learn the basics of <strong>DICOM format</strong> — it's the standard for X-ray/MRI/CT scans. Python library: <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent4);">pydicom</code>. You don't need to process images deeply — just store, retrieve, and display them in the dashboard via an OHIF Viewer (free, web-based DICOM viewer).
+        </div>
+        <div class="tags">
+          <span class="tag tool">AWS S3 / MinIO</span>
+          <span class="tag learn">DICOM</span>
+          <span class="tag tool">pydicom</span>
+          <span class="tag build">OHIF Viewer</span>
+          <span class="tag build">File encryption</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 6 -->
+  <div class="sec-divider fi"><div class="sec-divider-line"></div><div class="sec-divider-text">Phase 6</div><div class="sec-divider-line"></div></div>
+
+  <div id="phase6" class="fi" style="margin-top:2rem;">
+    <div class="phase-header">
+      <div class="phase-num">06</div>
+      <div class="phase-info">
+        <div class="phase-tag" style="color:var(--accent3);">Months 10–12</div>
+        <div class="phase-title">Cross-Hospital Data Access</div>
+        <div class="phase-dur">The feature that makes MedicoSoft a platform — not just a single-hospital tool</div>
+      </div>
+    </div>
+
+    <div class="step-grid">
+      <div class="step-card fi" style="--c:var(--accent3);">
+        <div class="step-header">
+          <div class="step-num">6.1</div>
+          <div class="step-title">The Architecture: Federated vs Centralized</div>
+        </div>
+        <div class="step-body">
+          You have two architectural choices for cross-hospital access. <strong>Understand the tradeoff before building:</strong><br><br>
+          <strong>Centralized (easier to build):</strong> All hospital data lives in MedicoSoft's central servers. Hospitals push records to you. Simpler architecture, but hospitals may resist giving up data sovereignty. Better for MVP and pilots.<br><br>
+          <strong>Federated (harder but correct long-term):</strong> Each hospital keeps its own data. MedicoSoft acts as an interoperability layer — when a doctor queries a patient, the system fetches from multiple hospital FHIR servers and aggregates the results. More like how national health systems actually work.<br><br>
+          <strong>Start with centralized for your MVP.</strong> Design it so you can migrate to federated later without rewriting your APIs.
+        </div>
+        <div class="callout" style="--c:var(--accent4);">
+          <div class="callout-title">⚠️ Important Decision</div>
+          For a student/startup prototype, go centralized. For a real national deployment, you'll need federated + partnerships with hospital IT departments. The federated version requires legal agreements with each hospital, not just code.
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent3);">
+        <div class="step-header">
+          <div class="step-num">6.2</div>
+          <div class="step-title">Consent Management System</div>
+        </div>
+        <div class="step-body">
+          This is the most legally critical part of the system. Build a proper consent engine:<br><br>
+          <strong>Consent table structure:</strong><br>
+          <code style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--accent3); display:block; line-height:1.8; margin:0.8rem 0;">
+          consents (<br>
+          &nbsp;&nbsp;id, patient_id, granted_to (doctor_id),<br>
+          &nbsp;&nbsp;data_scope (ALL / VITALS / PRESCRIPTIONS),<br>
+          &nbsp;&nbsp;hospital_scope (ALL / specific hospital IDs),<br>
+          &nbsp;&nbsp;granted_at, expires_at, revoked_at<br>
+          )
+          </code>
+          Before every data access: <strong>check consent exists + not expired + not revoked</strong>. This check must be a mandatory FastAPI dependency — no endpoint bypasses it. Patient can revoke from their mobile app at any time. All consent changes are immutably logged.
+        </div>
+        <div class="tags">
+          <span class="tag build">Consent engine</span>
+          <span class="tag build">Access control</span>
+          <span class="tag build">Audit logging</span>
+          <span class="tag learn">HIPAA consent rules</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent3);">
+        <div class="step-header">
+          <div class="step-num">6.3</div>
+          <div class="step-title">SMART on FHIR — Hospital SSO Authentication</div>
+        </div>
+        <div class="step-body">
+          When a doctor at Hospital B wants to access a patient's records from Hospital A, they authenticate using <strong>SMART on FHIR</strong> — it's OAuth 2.0 specifically designed for healthcare. The doctor logs in through their hospital's existing system, MedicoSoft receives a SMART token, validates it, checks consent, and returns the data.<br><br>
+          This means doctors don't need separate MedicoSoft credentials — they use their existing hospital login. Hospitals trust this because it's the international standard.<br><br>
+          Libraries: <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent3);">smart-on-fhir-client-py</code> for Python. This is advanced — implement it after your core system works.
+        </div>
+        <div class="tags">
+          <span class="tag build">SMART on FHIR</span>
+          <span class="tag build">OAuth 2.0</span>
+          <span class="tag build">Hospital SSO</span>
+          <span class="tag learn">JWKS validation</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent3);">
+        <div class="step-header">
+          <div class="step-num">6.4</div>
+          <div class="step-title">Immutable Audit Trail</div>
+        </div>
+        <div class="step-body">
+          Every single data access must be logged — this is a legal requirement in every healthcare jurisdiction. Who accessed what, when, from which IP, which hospital, approved by which consent record.<br><br>
+          Store in a <strong>write-once append-only table</strong> in PostgreSQL. Use a database trigger to prevent UPDATE or DELETE on this table — even your own backend cannot modify audit records. For extra integrity, consider hashing each row and storing the hash in a blockchain or external service.<br><br>
+          Patients can see their full access log in the patient dashboard: "Dr. Ahmed from City Hospital accessed your ECG records on April 12 at 14:32." This transparency is the trust engine of the platform.
+        </div>
+        <div class="tags">
+          <span class="tag build">Audit table</span>
+          <span class="tag build">Write-once logs</span>
+          <span class="tag build">DB triggers</span>
+          <span class="tag learn">HIPAA audit rules</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 7 -->
+  <div class="sec-divider fi"><div class="sec-divider-line"></div><div class="sec-divider-text">Phase 7</div><div class="sec-divider-line"></div></div>
+
+  <div id="phase7" class="fi" style="margin-top:2rem;">
+    <div class="phase-header">
+      <div class="phase-num">07</div>
+      <div class="phase-info">
+        <div class="phase-tag" style="color:var(--accent3);">Parallel to Phase 5–8</div>
+        <div class="phase-title">Security & Compliance</div>
+        <div class="phase-dur">Not optional — medical data breaches carry criminal penalties</div>
+      </div>
+    </div>
+
+    <div class="step-grid">
+      <div class="step-card fi" style="--c:var(--accent3);">
+        <div class="step-header">
+          <div class="step-num">7.1</div>
+          <div class="step-title">Encryption — At Rest & In Transit</div>
+        </div>
+        <div class="step-body">
+          <strong>In transit:</strong> All APIs must use HTTPS (TLS 1.3). Use Let's Encrypt for free SSL certificates. MQTT must use MQTTS (MQTT over TLS). WebSocket must use WSS.<br><br>
+          <strong>At rest:</strong> Enable PostgreSQL column-level encryption for PII fields (name, DOB, national ID) using <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent3);">pgcrypto</code>. Enable AES-256 encryption on your S3 bucket (one checkbox in AWS). Encrypt TimescaleDB at disk level via OS-level encryption (LUKS on Linux).<br><br>
+          <strong>Passwords:</strong> Always hash with <strong>bcrypt</strong> (never MD5, never SHA1). Never store plaintext passwords — ever.
+        </div>
+        <div class="tags">
+          <span class="tag warn">TLS 1.3 / HTTPS</span>
+          <span class="tag warn">AES-256</span>
+          <span class="tag warn">bcrypt passwords</span>
+          <span class="tag warn">pgcrypto</span>
+          <span class="tag warn">MQTTS</span>
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent3);">
+        <div class="step-header">
+          <div class="step-num">7.2</div>
+          <div class="step-title">Compliance Checklist (HIPAA + Local Laws)</div>
+        </div>
+        <div class="step-body">
+          <strong>HIPAA (USA):</strong> If targeting US hospitals, HIPAA is federal law. Key requirements: data encryption, access controls, audit logs, Business Associate Agreements (BAAs) with cloud providers, breach notification within 72 hours.<br><br>
+          <strong>GDPR (Europe):</strong> If EU patients, data minimization, right to erasure (complex with medical records — exemptions exist), explicit consent documentation, DPO appointment for large scale.<br><br>
+          <strong>India (DPDP Act 2023):</strong> India's new Digital Personal Data Protection Act — consent required, data localization considerations, grievance officer required.<br><br>
+          <strong>Practical step:</strong> Hire or consult a healthcare compliance lawyer for 5–10 hours before going live. Cheaper than a breach.
+        </div>
+        <div class="tags">
+          <span class="tag warn">HIPAA</span>
+          <span class="tag warn">GDPR</span>
+          <span class="tag warn">DPDP Act</span>
+          <span class="tag warn">BAA agreements</span>
+          <span class="tag warn">Breach protocol</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 8 -->
+  <div class="sec-divider fi"><div class="sec-divider-line"></div><div class="sec-divider-text">Phase 8</div><div class="sec-divider-line"></div></div>
+
+  <div id="phase8" class="fi" style="margin-top:2rem;">
+    <div class="phase-header">
+      <div class="phase-num">08</div>
+      <div class="phase-info">
+        <div class="phase-tag" style="color:var(--accent);">Month 12+</div>
+        <div class="phase-title">Deploy & Scale</div>
+        <div class="phase-dur">Get it live — then prepare for it to actually get used</div>
+      </div>
+    </div>
+
+    <div class="step-grid">
+      <div class="step-card fi" style="--c:var(--accent);">
+        <div class="step-header">
+          <div class="step-num">8.1</div>
+          <div class="step-title">Dockerize Everything</div>
+        </div>
+        <div class="step-body">
+          Docker containers mean your app runs identically on your laptop, a teammate's machine, and a cloud server. Create a <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent);">docker-compose.yml</code> that spins up your entire stack with one command: FastAPI backend, PostgreSQL + TimescaleDB, Redis, MQTT broker (Mosquitto), FHIR server (HAPI), React frontend (Nginx).<br><br>
+          This is the point where your entire MedicoSoft stack runs locally, end to end, with one command: <code style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent);">docker-compose up</code>.
+        </div>
+        <div class="resource-grid">
+          <div class="resource-card" style="--c:var(--accent);">
+            <div class="resource-type">Course</div>
+            <div class="resource-name">TechWorld with Nana — Docker</div>
+            <div class="resource-desc">Free YouTube series. Best Docker intro. Covers compose, networking, volumes.</div>
+          </div>
+          <div class="resource-card" style="--c:var(--accent);">
+            <div class="resource-type">Platform</div>
+            <div class="resource-name">Google Cloud / AWS</div>
+            <div class="resource-desc">GCP has native Healthcare API (managed FHIR). AWS has HIPAA-eligible services.</div>
+          </div>
+        </div>
+        <div class="tags">
+          <span class="tag build">Docker</span>
+          <span class="tag build">docker-compose</span>
+          <span class="tag tool">Nginx</span>
+          <span class="tag tool">GCP / AWS</span>
+          <span class="tag build">CI/CD pipeline</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEAM -->
+  <div class="sec-divider fi"><div class="sec-divider-line"></div><div class="sec-divider-text">Team</div><div class="sec-divider-line"></div></div>
+
+  <div id="team" class="fi" style="margin-top:2rem;">
+    <div class="phase-header">
+      <div class="phase-num">T</div>
+      <div class="phase-info">
+        <div class="phase-tag" style="color:var(--accent2);">People</div>
+        <div class="phase-title">Build Your Team Efficiently</div>
+        <div class="phase-dur">Sequence your hires — don't build the full team on day one</div>
+      </div>
+    </div>
+
+    <div class="step-grid">
+      <div class="step-card fi" style="--c:var(--accent2);">
+        <div class="step-header">
+          <div class="step-num">NOW</div>
+          <div class="step-title">You (Months 1–3) — Build Alone First</div>
+        </div>
+        <div class="step-body">
+          Finish the learning phase solo. Build the basic backend + React frontend. Get to a point where you can demo the concept. This gives you credibility when recruiting — you're not asking someone to join an idea, you're showing them something real. Plus you'll interview technical people better if you've written the code yourself.
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent2);">
+        <div class="step-header">
+          <div class="step-num">HIRE 1</div>
+          <div class="step-title">Full-Stack Developer (Month 3–4)</div>
+        </div>
+        <div class="step-body">
+          React + Python/FastAPI. They own the frontend and help with backend APIs. Look at final-year CS students — give them a paid take-home: "build a patient vitals dashboard in React that fetches from this mock API." Don't interview with whiteboard problems — healthcare systems are about reliability, not algorithms.
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent2);">
+        <div class="step-header">
+          <div class="step-num">HIRE 2</div>
+          <div class="step-title">ML / AI Engineer (Month 4–5)</div>
+        </div>
+        <div class="step-body">
+          They build the LSTM models, anomaly detection, and digital twin. Look for Biomedical Engineering or CS students who have done time-series projects. Give them the PhysioNet ECG dataset and ask: "build an anomaly detector and explain your approach." The explanation matters more than the accuracy.
+        </div>
+      </div>
+
+      <div class="step-card fi" style="--c:var(--accent2);">
+        <div class="step-header">
+          <div class="step-num">HIRE 3</div>
+          <div class="step-title">Healthcare Domain Expert (Month 6+)</div>
+        </div>
+        <div class="step-body">
+          A doctor or medical informatics student who validates your models, helps with ICD-10 coding, and gives you clinical credibility when approaching hospitals. This person doesn't write code — they review outputs and connect you to the medical community. Often works for equity + clinical co-authorship credit on any papers.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MISTAKES -->
+  <div class="sec-divider fi"><div class="sec-divider-line"></div><div class="sec-divider-text">Avoid</div><div class="sec-divider-line"></div></div>
+
+  <div id="mistakes" class="fi" style="margin-top:2rem;">
+    <div class="phase-header">
+      <div class="phase-num">!</div>
+      <div class="phase-info">
+        <div class="phase-tag" style="color:var(--accent4);">Critical</div>
+        <div class="phase-title">Mistakes That Kill Healthcare Startups</div>
+      </div>
+    </div>
+
+    <div class="step-grid">
+      <div class="step-card fi" style="--c:var(--accent4);">
+        <div class="step-header"><div class="step-num">M1</div><div class="step-title">Storing Raw Sensor Data Without Validation</div></div>
+        <div class="step-body">Sensor hardware glitches. An ECG spike of 9999 is a sensor error, not a heart attack. Always validate ranges before storing or feeding to ML models. Bad data + ML = dangerously wrong predictions.</div>
+        <div class="tags"><span class="tag warn">Data validation</span><span class="tag warn">Range checks</span><span class="tag warn">Pydantic validators</span></div>
+      </div>
+      <div class="step-card fi" style="--c:var(--accent4);">
+        <div class="step-header"><div class="step-num">M2</div><div class="step-title">Skipping Compliance Until "Later"</div></div>
+        <div class="step-body">Every healthcare founder says "we'll add compliance after MVP." Then you get a hospital pilot, they do a security audit, and you spend 6 months retrofitting security. Build the audit log, encryption, and consent system from the beginning — it's much cheaper.</div>
+        <div class="tags"><span class="tag warn">HIPAA from day 1</span><span class="tag warn">Audit log early</span></div>
+      </div>
+      <div class="step-card fi" style="--c:var(--accent4);">
+        <div class="step-header"><div class="step-num">M3</div><div class="step-title">Building ML Models Without Clinical Validation</div></div>
+        <div class="step-body">A model that's 95% accurate sounds great. But if it misses 5% of cardiac events, that's catastrophic. Never deploy a medical prediction model without a clinician reviewing outputs over at least 30 days. Always show confidence intervals, not just predictions.</div>
+        <div class="tags"><span class="tag warn">Clinical validation</span><span class="tag warn">Confidence scores</span><span class="tag warn">False negative analysis</span></div>
+      </div>
+      <div class="step-card fi" style="--c:var(--accent4);">
+        <div class="step-header"><div class="step-num">M4</div><div class="step-title">Underestimating Hospital Integration Complexity</div></div>
+        <div class="step-body">Every hospital has a different EHR system (Epic, Cerner, Meditech). Each has its own quirks. The "plug in and it works" vision of FHIR is aspirational — real integration takes months of negotiation with hospital IT departments. Plan for 3–6 months per hospital integration, not 3 days.</div>
+        <div class="tags"><span class="tag warn">Hospital IT relationships</span><span class="tag warn">EHR systems</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MASTER TIMELINE -->
+  <div class="sec-divider fi"><div class="sec-divider-line"></div><div class="sec-divider-text">Timeline</div><div class="sec-divider-line"></div></div>
+
+  <div id="timeline" class="fi" style="margin-top:2rem; margin-bottom:4rem;">
+    <div class="phase-header">
+      <div class="phase-num">∑</div>
+      <div class="phase-info">
+        <div class="phase-tag" style="color:var(--accent3);">Master Plan</div>
+        <div class="phase-title">12-Month Roadmap to MVP</div>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="tl-item" style="--c:var(--accent);">
+        <div class="tl-time">Month 1–2</div>
+        <div class="tl-title">Foundation</div>
+        <div class="tl-desc">Finish Python OOP + async. Learn JavaScript fundamentals. Build CLI patient record app. Buy ESP32 + AD8232 + MAX30102 and wire them up.</div>
+      </div>
+      <div class="tl-item" style="--c:var(--accent);">
+        <div class="tl-time">Month 3</div>
+        <div class="tl-title">Frontend + Basic Backend</div>
+        <div class="tl-desc">React dashboard (static data). FastAPI with 5 core endpoints. PostgreSQL schema. JWT auth working. Frontend calls backend — data shows up.</div>
+      </div>
+      <div class="tl-item" style="--c:var(--accent3);">
+        <div class="tl-time">Month 4–5</div>
+        <div class="tl-title">Sensor Pipeline Live</div>
+        <div class="tl-desc">ESP32 firmware sending real ECG/SpO₂ via MQTT. Python backend subscribing and storing in TimescaleDB. WebSocket pushing live vitals to React dashboard. First real-time data on screen.</div>
+      </div>
+      <div class="tl-item" style="--c:var(--accent3);">
+        <div class="tl-time">Month 6</div>
+        <div class="tl-title">Health Records System</div>
+        <div class="tl-desc">Full EHR schema. Prescriptions, labs, imaging upload (S3). FHIR R4 basic implementation. Patient can view their full history in dashboard.</div>
+      </div>
+      <div class="tl-item" style="--c:var(--accent2);">
+        <div class="tl-time">Month 7–9</div>
+        <div class="tl-title">AI Engine</div>
+        <div class="tl-desc">Anomaly detection model deployed. LSTM vitals prediction running. Digital Twin class updating in real-time via Redis. Alerts firing to doctor dashboard. ML engineer joins team.</div>
+      </div>
+      <div class="tl-item" style="--c:var(--accent2);">
+        <div class="tl-time">Month 10–11</div>
+        <div class="tl-title">Cross-Hospital & Security</div>
+        <div class="tl-desc">Consent management system. Multi-hospital access via FHIR. Immutable audit log. Full HTTPS/TLS everywhere. HIPAA compliance checklist complete. Security penetration test.</div>
+      </div>
+      <div class="tl-item" style="--c:var(--accent3);">
+        <div class="tl-time">Month 12</div>
+        <div class="tl-title">Deploy MVP</div>
+        <div class="tl-desc">Docker-compose production build. Deployed on GCP or AWS. First hospital pilot partner onboarded. 5 real patients wearing sensors. Clinician reviewing AI outputs daily. MedicoSoft is live.</div>
+      </div>
+    </div>
+
+    <div class="callout" style="--c:var(--accent3); margin-top:2rem;">
+      <div class="callout-title">🎯 The North Star</div>
+      The MVP milestone is: <strong>one real patient, wearing real sensors, whose doctor can access their complete record from a different hospital, and receive an AI alert before a health event happens.</strong> Everything above is in service of that one moment. Keep it visible.
+    </div>
+  </div>
+
+</main>
+
+<script>
+// Progress bar
+window.addEventListener('scroll', () => {
+  const doc = document.documentElement;
+  const scrolled = (doc.scrollTop / (doc.scrollHeight - doc.clientHeight)) * 100;
+  document.getElementById('progress').style.width = scrolled + '%';
+});
+
+// Fade in observer
+const fiEls = document.querySelectorAll('.fi');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('vis'), i * 40);
+    }
+  });
+}, { threshold: 0.05 });
+fiEls.forEach(el => obs.observe(el));
+
+// Active TOC highlight
+const sections = document.querySelectorAll('[id]');
+const tocLinks = document.querySelectorAll('.toc-item');
+const scrollObs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      tocLinks.forEach(l => l.classList.remove('active'));
+      const active = document.querySelector(`.toc-item[href="#${entry.target.id}"]`);
+      if (active) active.classList.add('active');
+    }
+  });
+}, { threshold: 0.3, rootMargin: '-100px 0px -60% 0px' });
+sections.forEach(s => scrollObs.observe(s));
+</script>
+</body>
+</html>
